@@ -1,0 +1,17 @@
+# 环境变量（含密钥，绝不进仓库）
+.env
+backend/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 前端
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# 本地 PDF / 数据库导出
+docs/*.pdf
+*.sql

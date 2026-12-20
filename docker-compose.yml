@@ -1,0 +1,47 @@
+services:
+  # PostgreSQL + pgvector：只走 Docker 内网，不映射任何宿主机端口
+  # （fde-demo 已占用 5432，且数据库本就不该暴露公网）
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ragdemo
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ragpass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d ragdemo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # FastAPI 后端：容器内 8000，宿主机只绑本机 8001 供调试
+  # （fde-demo 占用了公网 8000）
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://raguser:ragpass@db:5432/ragdemo
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"
+    restart: unless-stopped
+    command: >
+      sh -c "python -c 'from db import init_db; init_db()' &&
+             uvicorn main:app --host 0.0.0.0 --port 8000"
+
+  # 前端：nginx 托管静态文件，8080 对外（避开 fde-demo 的 80）
+  # /api 请求由 nginx 反向代理到 backend 容器
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
