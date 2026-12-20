@@ -32,6 +32,11 @@ jobs:
             --exclude '.env' \
             -e ssh ./ root@${{ secrets.SERVER_IP }}:~/rag-demo/
 
+      - name: Provision runtime .env from secrets
+        run: |
+          ssh root@${{ secrets.SERVER_IP }} \
+            "mkdir -p ~/rag-demo && echo 'DASHSCOPE_API_KEY=${{ secrets.DASHSCOPE_API_KEY }}' > ~/rag-demo/.env && chmod 600 ~/rag-demo/.env"
+
       - name: Rebuild and restart containers
         run: |
           ssh root@${{ secrets.SERVER_IP }} \
