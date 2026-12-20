@@ -49,7 +49,7 @@ function App() {
     <div className="app">
       <header>
         <h1>RAG 智能问答</h1>
-        <p>基于《开窍开悟开智》前 20 页 · 检索增强生成</p>
+        <p>基于《开窍开悟开智》前 20 页 · 检索增强生成！</p>
       </header>
 
       <div className="chat" ref={scrollRef}>
